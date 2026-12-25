@@ -1,0 +1,4 @@
+/* Design System Humanizar */
+:root{--hz-profundo:#06284B;--hz-marinho:#0B3768;--hz-azul:#075CA8;--hz-vivo:#0072CE;--hz-celeste:#18ACEB;--hz-luz:#62D1FF;--hz-gelo:#EFF8FF;--hz-texto:#1C344B}
+:root:not(#x){--blue:#0072CE;--indigo:#075CA8;--navy:#06284B}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]):not(#x){--blue:#62D1FF;--indigo:#18ACEB}}
