@@ -30,7 +30,7 @@ finish=function(){
     status.textContent='Registro indisponível. Seu relatório continua disponível aqui.';return;
   }
   var p={id:window.crypto.randomUUID(),nome:nome,email:ID.email,sexo:ID.sexo,
-    uf:HZF.sigla(ID.uf),cidade:ID.cid,cpf:ID.cpf,termo:CONS.v,respostas:respostas};
+    uf:HZF.sigla(ID.uf),cidade:ID.cid,termo:CONS.v,respostas:respostas};
   function verificar(){
     return new Promise(function(resolve,reject){
       var div=document.createElement('div'),widget,fim=false;
@@ -54,7 +54,7 @@ finish=function(){
     status.textContent='Registrando seu resultado...';
     try{
       var token=await verificar();
-      var codigo=await HZF.enviar({tipo:'temperamento',id:p.id,hp:'',dados:{nome:p.nome,email:p.email,sexo:p.sexo,uf:p.uf,cidade:p.cidade,cpf:p.cpf},termo:p.termo,respostas:p.respostas,turnstileToken:token});
+      var codigo=await HZF.enviar({tipo:'temperamento',id:p.id,hp:'',dados:{nome:p.nome,email:p.email,sexo:p.sexo,uf:p.uf,cidade:p.cidade},termo:p.termo,respostas:p.respostas,turnstileToken:token});
       if(typeof codigo!=='string'||!codigo) throw new Error();
       status.textContent='Avaliação registrada. Código: '+codigo;
     }catch(e){
