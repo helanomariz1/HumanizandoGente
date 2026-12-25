@@ -66,9 +66,9 @@ f.onsubmit=e=>{e.preventDefault();tried=true;const x=check(true);if(x){x.scrollI
 const guarda=()=>app.querySelectorAll('#f [id]').forEach(i=>U[i.id]=i.type==='checkbox'?i.checked:i.value.trim().replace(/\s+/g,' '));
 function cad(){tela(0,`<h2>Antes de começar, queremos conhecer você.</h2><p>Essas informações nos ajudarão a personalizar sua experiência e apresentar um diagnóstico mais adequado à sua realidade.</p><form id="f" novalidate>${fd('nome','Nome completo *','u',tx('nome','text','autocomplete="name"'),1).replace('class="fd full"','class="fd full" style="grid-column:1/-1"')}${fd('email','E-mail *','m',tx('email','email','autocomplete="email"'))}${fd('zap','WhatsApp *','t',tx('zap','tel','inputmode="numeric" placeholder="(38) 99999-9999"'))}${fd('uf','Estado *','l',sl('uf',HZF.UF.map(u=>`${u[0]} (${u[1]})`)))}${fd('cid','Cidade *','l',tx('cid','text'))}<div class="acoes"><span></span><button class="b vin">Continuar →</button></div></form>`);
 valida([['nome',HZF.nome],['email',HZF.email],['zap',HZF.zap],['uf',v=>v?'':'Selecione seu estado.'],['cid',()=>HZF.cidade('cid')]],empresa)}
-function empresa(){const rem=(window.HZ||{}).notify;const outro=(id,l,o,ic)=>fd(id,l+' *',ic,sl(id,o))+`<div class="fd" ${U[id]==='Outro'?'':'hidden'}><label for="o_${id}">Especifique ${l.toLowerCase()} *</label><input id="o_${id}" value="${esc(U['o_'+id])}"><p class="er" role="alert"></p></div>`;
+function empresa(){const rem=(window.HZ||{}).envioAtivo===true;const outro=(id,l,o,ic)=>fd(id,l+' *',ic,sl(id,o))+`<div class="fd" ${U[id]==='Outro'?'':'hidden'}><label for="o_${id}">Especifique ${l.toLowerCase()} *</label><input id="o_${id}" value="${esc(U['o_'+id])}"><p class="er" role="alert"></p></div>`;
 tela(1,`<h2>Agora, conte um pouco sobre sua empresa.</h2><p>Cada organização possui uma realidade própria. Conhecê-la é o primeiro passo para compreender seus desafios.</p><form id="f" novalidate>${fd('emp','Nome da empresa *','e',tx('emp','text'))}${fd('cnpj','CNPJ (opcional)','e',tx('cnpj','text','autocomplete="off"'))}${outro('seg','Segmento de atuação',['Agronegócio','Indústria','Comércio varejista','Atacado e distribuição','Serviços','Saúde','Educação','Construção','Transporte e logística','Tecnologia','Setor público','Organização social ou religiosa','Outro'],'e')}${outro('cargo','Cargo ou função',['Proprietário','Sócio','Diretor','Gerente','Coordenador','Supervisor','Recursos Humanos','Colaborador','Outro'],'u')}${fd('porte','Quantidade de colaboradores *','u',sl('porte',['Até 10','De 11 a 25','De 26 a 50','De 51 a 100','De 101 a 250','De 251 a 500','Acima de 500']))}
-<div class="priv"><h3>🛡 Seus dados e sua privacidade</h3><details><summary>Ler os Termos de Utilização e a informação de privacidade</summary><p><b>Termos:</b> leitura orientativa baseada nas percepções informadas. Não é auditoria, laudo, avaliação clínica, instrumento psicológico validado nem certificação legal. Não informe dados de terceiros.</p><p><b>Privacidade:</b> ${rem?'seu cadastro, respostas e resultado são enviados à Humanizar para registrar a avaliação, gerar o resultado e permitir o acompanhamento administrativo. Ficam em planilha privada do Google (Google Sheets e Gmail), com acesso restrito a pessoas autorizadas, por até 24 meses ou até você pedir a exclusão. Não são usados para publicidade sem sua autorização.':'os dados servem somente para calcular e exibir o resultado, ficam na memória desta página e não são enviados à Humanizar.'} A hospedagem pode registrar dados técnicos; a lista de cidades vem do IBGE e as fontes, do Google. Para acesso, correção ou exclusão: WhatsApp (38) 99960-1923 ou helanomariz@humanizandogente.com.br. <a href="../#privacidade" target="_blank">Política de Privacidade</a>.</p></details>
+<div class="priv"><h3>🛡 Seus dados e sua privacidade</h3><details><summary>Ler os Termos de Utilização e a informação de privacidade</summary><p><b>Termos:</b> leitura orientativa baseada nas percepções informadas. Não é auditoria, laudo, avaliação clínica, instrumento psicológico validado nem certificação legal. Não informe dados de terceiros.</p><p><b>Privacidade:</b> ${rem?'Ao concluir, a Humanizar envia seu cadastro, dados da empresa, respostas, setores e preferências ao Supabase (Estados Unidos) para registrar o diagnóstico, calcular o resultado e permitir acompanhamento administrativo. A Cloudflare processa dados técnicos para verificar o envio. Comunicações promocionais dependem de autorização opcional.':'O registro está desativado. O diagnóstico é calculado nesta página e não é enviado à Humanizar.'} A hospedagem pode registrar dados técnicos; a lista de cidades vem do IBGE e as fontes, do Google. Para acesso, correção ou exclusão: WhatsApp (38) 99960-1923 ou helanomariz@humanizandogente.com.br. <a href="../#privacidade" target="_blank">Política de Privacidade</a>.</p></details>
 ${['Declaro que li e concordo com os Termos de Utilização do Diagnóstico Empresarial Humanizar e compreendo que os resultados são baseados nas informações fornecidas por mim.','Estou ciente de que este diagnóstico possui finalidade orientativa e de desenvolvimento organizacional, não constituindo auditoria, laudo técnico, avaliação clínica ou certificação de conformidade legal.','Declaro que li a Política de Privacidade e estou ciente de como meus dados serão utilizados para a realização e disponibilização deste diagnóstico.'].map((t,i)=>`<div class="fd"><label class="chk"><input type="checkbox" id="c${i}" ${U['c'+i]?'checked':''}> ${t}</label><p class="er" role="alert"></p></div>`).join('')}<label class="chk"><input type="checkbox" id="mkt" ${U.mkt?'checked':''}> (Opcional) Desejo receber conteúdos, orientações e informações sobre desenvolvimento humano e organizacional da Humanizar.</label></div><div class="acoes"><button type="button" class="b out" id="back">Voltar</button><button class="b vin">Continuar →</button></div></form>`);
 const aceite=(v,el)=>el.checked?'':'Para continuar, é necessário confirmar a leitura e o aceite dos termos obrigatórios.',esp=id=>[['o_'+id,obrig]];
 valida([['emp',obrig],['cnpj',v=>!v||HZF.cnpj(v)?'':'O CNPJ informado é inválido.'],['seg',obrig],...esp('seg'),['cargo',obrig],...esp('cargo'),['porte',obrig],['c0',aceite],['c1',aceite],['c2',aceite]],orient);on('#back',()=>{guarda();cad()})}
@@ -110,7 +110,47 @@ ${X.some(x=>x.trim())?`<h3>Sua reflexão</h3>${['O que você melhoraria','Onde a
 <blockquote>${man?'Preservar o que funciona também é desenvolvimento: as pessoas sustentam os bons resultados da '+esc(U.emp)+'.':'Talvez a principal oportunidade de crescimento da '+esc(U.emp)+' não esteja apenas em novos investimentos, tecnologias ou processos, mas no desenvolvimento das pessoas, começando por '+alvo[0].n.toLowerCase()+'.'}</blockquote><p><small>Este diagnóstico apresenta uma leitura orientativa baseada nas percepções informadas pelo participante, considerando principalmente os últimos três meses. Os resultados não representam, isoladamente, uma avaliação definitiva de toda a organização. Recomenda-se aprofundar os aspectos identificados por meio da escuta das equipes, observação dos processos e acompanhamento de indicadores.</small></p></section>
 <div class="fim"><img src="../img/helano-981.webp" alt="Helano Mariz"><div><h2>Toda transformação começa com a coragem de reconhecer o que precisa mudar.</h2><p>Conhecer os desafios da sua empresa é um passo importante. Mas a transformação acontece quando esse conhecimento se converte em decisões, comportamentos e atitudes.</p><p>Antes de transformar o ambiente, precisamos compreender e desenvolver as pessoas que fazem parte dele.</p><p>Na Humanizar, acreditamos que cada dificuldade identificada também pode representar uma oportunidade de crescimento.</p><p><b>Helano Mariz</b><br>Fundador da Humanizar<br>Desenvolver pessoas para transformar ambientes.</p><div class="acts"><button class="b gold" id="pdf">Baixar meu relatório</button><a class="b line" href="#caminhos">Conhecer os caminhos de desenvolvimento</a><a class="b line" href="${wpp}" target="_blank" rel="noopener">Conversar sobre meu resultado</a></div><p class="acts"><small>Para salvar em PDF, escolha “Salvar como PDF” na janela de impressão. <a href="../">Voltar ao início</a></small></p></div></div>`);
 on('#pdf',()=>print());
-const pac={tipo:'dha',id:ID,hp:'',dados:{nome:U.nome,email:U.email,zap:U.zap,uf:HZF.sigla(U.uf),cidade:U.cid,empresa:U.emp,cnpj:U.cnpj,segmento:U.seg==='Outro'?U.o_seg:U.seg,cargo:U.cargo==='Outro'?U.o_cargo:U.cargo,porte:U.porte},termo:'dha-v1',mkt:!!U.mkt,respostas:A,setores:S,extras:X};
-(function envia(){const st=$('#envio'),p=HZF.enviar(pac);if(!p)return;st.textContent='Registrando seu diagnóstico...';p.then(c=>st.textContent='Diagnóstico registrado. Código: '+c).catch(()=>{st.textContent='O registro administrativo não foi confirmado. Seu resultado continua disponível aqui. ';const t=document.createElement('button');t.className='b out';t.textContent='Tentar novamente';t.onclick=envia;st.appendChild(t)})})()}
+const pac={tipo:'dha',id:ID,hp:'',dados:{nome:U.nome,email:U.email,zap:U.zap,uf:HZF.sigla(U.uf),cidade:U.cid,empresa:U.emp,cnpj:U.cnpj,segmento:U.seg==='Outro'?U.o_seg:U.seg,cargo:U.cargo==='Outro'?U.o_cargo:U.cargo,porte:U.porte},termo:'dha-v2',mkt:!!U.mkt,respostas:A,setores:S,extras:X};
+if(window.HZ?.envioAtivo!==true)return;
+const st=$('#envio'), area=document.createElement('div');
+st.after(area);
+let rod=0,widget;
+function iniciar(){
+ const r=++rod;
+ let fase='aguarda';
+ if(widget!=null){try{window.turnstile.remove(widget)}catch{} widget=null}
+ area.replaceChildren();
+ st.textContent='Conclua a verificação para registrar o diagnóstico.';
+ const timer=setTimeout(()=>falha(),180000);
+ function falha(){
+  if(r!==rod||fase==='fim')return;
+  fase='fim';clearTimeout(timer);area.replaceChildren();
+  st.textContent='Registro não confirmado. Seu relatório continua disponível.';
+  const b=document.createElement('button');b.type='button';b.className='b out';
+  b.textContent='Tentar novamente';b.onclick=iniciar;area.append(b);
+ }
+ async function enviar(token){
+  if(r!==rod||fase!=='aguarda')return;
+  fase='envio';clearTimeout(timer);st.textContent='Registrando diagnóstico…';
+  try{
+   const codigo=await HZF.enviar({...pac,turnstileToken:token});
+   if(codigo!==ID)throw Error();
+   fase='fim';area.replaceChildren();st.textContent='Diagnóstico registrado. Código: '+codigo;
+  }catch{falha()}
+ }
+ function montar(){
+  if(r!==rod||fase!=='aguarda')return;
+  const erro=()=>{if(fase==='aguarda')falha();return true};
+  try{widget=window.turnstile.render(area,{sitekey:window.HZ.turnstileSiteKey,size:'flexible',callback:enviar,'error-callback':erro,'expired-callback':erro,'timeout-callback':erro,retry:'never'})}catch{falha()}
+ }
+ if(window.turnstile?.render)montar();
+ else{
+  const js=document.createElement('script');
+  js.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  js.onload=montar;js.onerror=falha;document.head.append(js);
+ }
+}
+iniciar();
+}
 intro();
 })();
