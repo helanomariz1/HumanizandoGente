@@ -26,20 +26,35 @@ finish=function(){
   var C=window.HZ||{};
   if(C.envioAtivo!==true) return;
   var status=aviso(box,'Registrando seu resultado...');
-  if(!C.url || !C.key || !window.crypto || !window.crypto.randomUUID){
+  if(!C.turnstileSiteKey || !C.endpoint || !window.crypto || !window.crypto.randomUUID){
     status.textContent='Registro indisponível. Seu relatório continua disponível aqui.';return;
   }
   var p={id:window.crypto.randomUUID(),nome:nome,email:ID.email,sexo:ID.sexo,
     uf:HZF.sigla(ID.uf),cidade:ID.cid,cpf:ID.cpf,termo:CONS.v,respostas:respostas};
+  function verificar(){
+    return new Promise(function(resolve,reject){
+      var div=document.createElement('div'),widget,fim=false;
+      status.textContent='Conclua a verificação de segurança.';
+      status.after(div);
+      var timer=setTimeout(function(){fechar()},180000);
+      function fechar(token){
+        if(fim)return; fim=true;clearTimeout(timer);
+        if(widget!=null){try{window.turnstile.remove(widget)}catch(e){}}
+        div.remove();
+        if(token){status.textContent='Registrando seu resultado...';resolve(token)}else reject(new Error());
+      }
+      function iniciar(){if(fim)return;try{
+        widget=window.turnstile.render(div,{sitekey:C.turnstileSiteKey,size:'flexible',callback:fechar,'error-callback':function(){fechar();return true},'expired-callback':function(){fechar()},'timeout-callback':function(){fechar()}});
+      }catch(e){fechar()}}
+      if(window.turnstile)return iniciar();
+      var script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.onload=iniciar;script.onerror=function(){script.remove();fechar()};document.head.appendChild(script);
+    });
+  }
   async function enviar(){
     status.textContent='Registrando seu resultado...';
     try{
-      var r=await fetch(C.url.replace(/\/+$/,'')+'/rest/v1/rpc/enviar_teste',{
-        method:'POST', headers:{apikey:C.key,'Content-Type':'application/json'},
-        body:JSON.stringify({p:p})
-      });
-      if(!r.ok) throw new Error();
-      var codigo=await r.json();
+      var token=await verificar();
+      var codigo=await HZF.enviar({tipo:'temperamento',id:p.id,hp:'',dados:{nome:p.nome,email:p.email,sexo:p.sexo,uf:p.uf,cidade:p.cidade,cpf:p.cpf},termo:p.termo,respostas:p.respostas,turnstileToken:token});
       if(typeof codigo!=='string'||!codigo) throw new Error();
       status.textContent='Avaliação registrada. Código: '+codigo;
     }catch(e){
