@@ -1,21 +1,53 @@
 (function(){
-var C=window.HZ||{},db=C.url&&C.key&&window.supabase?supabase.createClient(C.url,C.key,{auth:{persistSession:false,storageKey:'hz-publico'}}):null;
+'use strict';
 function aviso(el,t){var p=document.createElement('p');p.className='note';p.setAttribute('role','status');p.textContent=t;el.prepend(p);return p}
-function pdf(a,quando){var J=window.jspdf.jsPDF,d=new J(),y=38,K=['S','C','F','M'],n=[0,0,0,0];a.forEach(function(v){n[v]++});
+function pdf(a,quando,nome){
+var J=window.jspdf.jsPDF,d=new J(),y=38,K=['S','C','F','M'],n=[0,0,0,0];a.forEach(function(v){n[v]++});
 function txt(t,sz,b){d.setFont('helvetica',b?'bold':'normal');d.setFontSize(sz);d.splitTextToSize(t,178).forEach(function(l){if(y>280){d.addPage();y=20}d.text(l,16,y);y+=sz*.5});y+=2}
 d.setFillColor(10,22,52);d.rect(0,0,210,26,'F');d.setTextColor(255);d.setFontSize(16);d.text('HUMANIZAR | Relatório de temperamentos',16,17);d.setTextColor(15,26,58);
-txt('Participante: '+ID.nome,12,1);txt('Data da avaliação: '+quando.toLocaleDateString('pt-BR'),11);
+txt('Participante: '+nome,12,1);txt('Data da avaliação: '+quando.toLocaleDateString('pt-BR'),11);
 var u=n.filter(function(v,i){return n.indexOf(v)===i}).sort(function(x,z){return z-x}),top=K.filter(function(k,i){return n[i]===u[0]}),sec=top.length===1&&u[1]>0?K.filter(function(k,i){return n[i]===u[1]}):[];
 function nm(l){return l.map(function(k){return T[k].n}).join(' e ')}
 txt((top.length>1?'Empate entre ':'Predominante: ')+nm(top),13,1);if(sec.length)txt('Secundário: '+nm(sec),12);
 K.forEach(function(k,i){d.setFontSize(10);d.text(T[k].n+' '+n[i]*5+'%',16,y+4);d.setFillColor(221,228,241);d.rect(60,y,120,5,'F');d.setFillColor(10,111,214);if(n[i])d.rect(60,y,n[i]*6,5,'F');y+=9});y+=4;
 top.concat(sec).forEach(function(k){txt(T[k].n,14,1);txt(R[k].desc,10);[['Potencialidades',R[k].f],['Pontos de desenvolvimento',R[k].m]].forEach(function(g){txt(g[0],12,1);g[1].forEach(function(x){txt(x[0]+': '+x[1],10)})})});
 txt('Continue sua jornada: Conhece-te, Aceita-te e Supera-te.',11,1);txt('Instrumento de autoconhecimento. Não é diagnóstico psicológico.',9);d.save('relatorio-temperamento.pdf')}
-var f0=finish;finish=function(){var a=ans.slice(),q=new Date();f0();var box=$('rs'),b=document.createElement('button');b.type='button';b.className='btn p';b.textContent='Baixar relatório em PDF';b.onclick=function(){if(window.jspdf)pdf(a,q);else aviso(box,'Não foi possível carregar o gerador de PDF. Verifique sua conexão.')};box.appendChild(b);
-var reg=HZF.enviar({tipo:'temperamento',id:q.getTime().toString(36)+Math.random().toString(36).slice(2,12),hp:'',dados:{nome:ID.nome,email:ID.email,sexo:ID.sexo,uf:HZF.sigla(ID.uf),cidade:ID.cid,cpf:ID.cpf},termo:CONS.v,respostas:a});
-if(reg){var st=aviso(box,'Enviando notificação à Humanizar...');reg.then(function(c){st.textContent='Avaliação registrada. Código: '+c}).catch(function(){st.textContent='O registro administrativo não foi confirmado. Seu resultado continua disponível aqui.'})}
-if(!db)return;var note=box.querySelector('#rd').parentNode.previousElementSibling;
-(function envia(){note.textContent='Registrando seu resultado...';db.rpc('enviar_teste',{p:{nome:ID.nome,email:ID.email,sexo:ID.sexo,uf:ID.uf,cidade:ID.cid,cpf:ID.cpf,termo:CONS.v,respostas:a}}).then(function(r){if(!r.error){note.textContent='Seu resultado foi registrado.';return}note.textContent='Não foi possível registrar o resultado. ';var t=document.createElement('button');t.type='button';t.className='btn s sm';t.textContent='Tentar novamente';t.onclick=envia;note.appendChild(t)})})()};
-if(!db)return;
-addEventListener('error',function(e){if(e.message)db.rpc('registrar_erro',{msg:String(e.message).slice(0,200)}).then(function(){})});
+var original=finish;
+finish=function(){
+  var respostas=ans.slice(), quando=new Date(), nome=ID.nome;
+  original.apply(this,arguments);
+  var box=$('rs'), b=document.createElement('button');
+  b.type='button'; b.className='btn p'; b.textContent='Baixar relatório em PDF';
+  b.onclick=function(){
+    if(window.jspdf && window.jspdf.jsPDF) pdf(respostas,quando,nome);
+    else aviso(box,'Não foi possível carregar o gerador de PDF. Verifique sua conexão.');
+  };
+  box.appendChild(b);
+  var C=window.HZ||{};
+  if(C.envioAtivo!==true) return;
+  var status=aviso(box,'Registrando seu resultado...');
+  if(!C.url || !C.key || !window.crypto || !window.crypto.randomUUID){
+    status.textContent='Registro indisponível. Seu relatório continua disponível aqui.';return;
+  }
+  var p={id:window.crypto.randomUUID(),nome:nome,email:ID.email,sexo:ID.sexo,
+    uf:HZF.sigla(ID.uf),cidade:ID.cid,cpf:ID.cpf,termo:CONS.v,respostas:respostas};
+  async function enviar(){
+    status.textContent='Registrando seu resultado...';
+    try{
+      var r=await fetch(C.url.replace(/\/+$/,'')+'/rest/v1/rpc/enviar_teste',{
+        method:'POST', headers:{apikey:C.key,'Content-Type':'application/json'},
+        body:JSON.stringify({p:p})
+      });
+      if(!r.ok) throw new Error();
+      var codigo=await r.json();
+      if(typeof codigo!=='string'||!codigo) throw new Error();
+      status.textContent='Avaliação registrada. Código: '+codigo;
+    }catch(e){
+      status.textContent='Registro não confirmado. Seu relatório continua disponível aqui. ';
+      var t=document.createElement('button');t.type='button';t.className='btn s sm';
+      t.textContent='Tentar novamente';t.onclick=function(){t.disabled=true;enviar()};status.appendChild(t);
+    }
+  }
+  enviar();
+};
 })();
