@@ -19,7 +19,65 @@ function cidade(id){var v=document.getElementById(id).value.trim(),l=cidades[id]
 if(typeof document!=='undefined'){
 document.addEventListener('change',function(e){var s=e.target;if(s.tagName==='SELECT'&&/uf$/.test(s.id)){var i=document.getElementById(s.id.slice(0,-2)+'cid');if(i)i.value='';ligar(s)}});
 new MutationObserver(function(){[].forEach.call(document.querySelectorAll('select[id$="uf"]:not([data-l])'),function(s){s.setAttribute('data-l',1);ligar(s)})}).observe(document.documentElement,{childList:true,subtree:true})}
-// envio ao servidor de registros: só confirma com resposta do servidor
-function enviar(dados){var u=(window.HZ||{}).notify;if(!u)return null;return fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(dados)}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw 0;return j.codigo})}
+// Integração Humanizar com Supabase
+function enviar(dados) {
+
+    var config = window.HZ || {};
+
+    // Mantém o envio desativado até concluir a integração
+    if (config.envioAtivo !== true) return null;
+
+    if (!config.url || !config.key) {
+        return Promise.reject(
+            new Error('Configuração incompleta.')
+        );
+    }
+
+    // O teste de temperamento ainda utiliza
+    // a integração própria do arquivo integracao.js
+    if (dados.tipo === 'temperamento') {
+        return null;
+    }
+
+    if (dados.tipo !== 'dha') {
+        return Promise.reject(
+            new Error('Avaliação não reconhecida.')
+        );
+    }
+
+    var endereco = config.url.replace(/\/+$/, '') +
+        '/rest/v1/rpc/enviar_diagnostico';
+
+    return fetch(endereco, {
+        method: 'POST',
+        headers: {
+            'apikey': config.key,
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            p: dados
+        })
+    })
+    .then(function(resposta) {
+
+        if (!resposta.ok) {
+            throw new Error(
+                'Não foi possível registrar a avaliação.'
+            );
+        }
+
+        return resposta.json();
+    })
+    .then(function(codigo) {
+
+        if (typeof codigo !== 'string' || !codigo) {
+            throw new Error(
+                'Registro não confirmado.'
+            );
+        }
+
+        return codigo;
+    });
+}
 return{UF:UF,zap:zap,mascaraZap:mascaraZap,cnpj:cnpj,mascaraCnpj:mascaraCnpj,nome:nome,email:email,cidade:cidade,sigla:sigla,enviar:enviar}})();
 if(typeof module!=='undefined')module.exports=window.HZF;
