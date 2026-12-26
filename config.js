@@ -13,7 +13,7 @@ window.HZ = {
     endpoint: 'https://topqwplcdbmigpwnjczx.supabase.co/functions/v1/receber-avaliacao',
 
     // Controle de ativação dos envios
-    envioAtivo: false,
+    envioAtivo: true,
 
     // Compatibilidade com os formulários atuais
     notify: ''
