@@ -57,3 +57,15 @@ a:focus-visible,summary:focus-visible{outline:3px solid #0A6FD6;outline-offset:2
 @media(max-width:600px){.dha .caixa form{grid-template-columns:1fr}.etapas{font-size:.64rem}}
 @media(prefers-reduced-motion:reduce){.sk,.caixa,.gauge circle+circle{animation:none}}
 @media print{.etapas,#envio{display:none}.caixa{box-shadow:none;padding:0;animation:none}}
+.topo{text-align:center;padding:18px 16px 12px;background:#EFF8FF;font-family:Sora,Inter,sans-serif}.topo h1{font:700 36px/1.2 Sora,Inter,sans-serif;color:#0B3768;margin:0;transition:font-size .3s}.topo p{margin:4px 0 0;color:#075CA8;font-size:14px}.topo i{display:block;width:90px;height:3px;border-radius:9px;margin:10px auto 0;background:linear-gradient(90deg,#06284B,#18ACEB)}
+.avaliando .topo{padding:6px 16px}.avaliando .topo h1{font-size:14px;letter-spacing:.08em}.avaliando .topo p,.avaliando .topo i{display:none}.avaliando #app{padding-top:14px}.avaliando .etapas{margin-bottom:12px}
+#app{padding:24px 0 48px}
+.dha .caixa.q{padding:32px}.q .kick{font-size:14px;letter-spacing:.06em;color:#075CA8;text-transform:uppercase}
+.barra{height:7px;border-radius:99px;background:#EFF8FF;overflow:hidden;margin:8px 0 16px}.barra i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#075CA8,#18ACEB);transition:width .4s ease}
+.dha .q h2{font-size:28px;margin:0 0 12px}.dha .q .op{min-height:54px;padding:8px 14px;margin:10px 0;font-size:16px;font-weight:500}.q .op b{width:32px;height:32px}.q .op:has(:checked){animation:pop .25s ease}@keyframes pop{50%{transform:scale(1.012)}}
+.q fieldset{margin:16px 0}.q .b:active{transform:scale(.96)}.q .er{margin:0}
+@media(max-width:600px){.topo h1{font-size:26px}.avaliando .topo h1{font-size:13px}.avaliando header{padding:6px 5%;gap:2px}.avaliando header .logo :is(img,svg){height:28px}.dha .caixa.q{padding:20px}.q .kick{font-size:13px}.dha .q h2{font-size:21px}.dha .q .op{min-height:48px;margin:10px 0;font-size:15px;padding:6px 10px}.avaliando .etapas{font-size:.64rem;margin-bottom:10px}}
+@media(prefers-reduced-motion:reduce){.barra i,.topo h1{transition:none}.q .op:has(:checked){animation:none}}
+@media print{.topo{display:none}}
+
+.dha .priv .chk{display:flex;align-items:flex-start;gap:10px}.dha .priv .chk input{flex:none;margin-top:.32em}.dha .priv .fd.bad .chk{outline:1px solid #B3261E;outline-offset:4px;border-radius:6px}

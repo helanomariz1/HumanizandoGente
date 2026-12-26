@@ -60,3 +60,45 @@ async function registrar(dados, config) {
 }
 return{UF:UF,zap:zap,mascaraZap:mascaraZap,cnpj:cnpj,mascaraCnpj:mascaraCnpj,nome:nome,email:email,cidade:cidade,sigla:sigla,enviar:enviar}})();
 if(typeof module!=='undefined')module.exports=window.HZF;
+
+// Documentos de consentimento: abertura sem perder os dados da etapa atual.
+if(typeof document!=='undefined'){
+  window.HZF.extra={};
+  document.addEventListener('click',function(e){
+    var link=e.target.closest('[data-doc]');
+    if(!link)return;
+    var tipo=link.getAttribute('data-doc');
+    if(tipo!=='termos'&&tipo!=='privacidade')return;
+    e.preventDefault();
+    // Abertura de um termo nao implica aceite do checkbox.
+    var anterior=document.querySelector('dialog.hzd[open]');
+    var origem=anterior?anterior._origem:link;
+    if(anterior){anterior.onclose=null;anterior.close();anterior.remove()}
+    var d=document.createElement('dialog');
+    d.className='hzd';
+    d.setAttribute('aria-label',tipo==='termos'?'Termos de Uso':'Política de Privacidade');
+    d._origem=origem;
+    d.innerHTML='<button type="button" class="hzx" autofocus>Fechar ✕</button><div><div class="hz-extra"></div><section class="hz-conteudo" aria-live="polite">Carregando...</section></div>';
+    document.body.appendChild(d);
+    d.querySelector('.hz-extra').innerHTML=window.HZF.extra[tipo]||'';
+    d.showModal();
+    d.querySelector('.hzx').onclick=function(){d.close()};
+    d.onclose=function(){d.remove();if(origem&&origem.isConnected)origem.focus({preventScroll:true})};
+    function mostrar(doc){
+      var v=doc.getElementById('v-'+tipo);
+      if(!v)throw Error('Documento indisponível');
+      var conteudo=d.querySelector('.hz-conteudo');
+      conteudo.innerHTML=v.innerHTML;
+      conteudo.querySelectorAll('a[href="#termos"],a[href="#privacidade"]').forEach(function(a){
+        a.setAttribute('data-doc',a.getAttribute('href').slice(1));
+      });
+    }
+    if(document.getElementById('v-'+tipo))mostrar(document);
+    else fetch('../index.html',{credentials:'same-origin'}).then(function(r){
+      if(!r.ok)throw Error('Documento indisponível');return r.text();
+    }).then(function(t){mostrar(new DOMParser().parseFromString(t,'text/html'))}).catch(function(){
+      var aviso=d.querySelector('.hz-conteudo');aviso.textContent='Não foi possível carregar o documento completo. ';
+      var a=document.createElement('a');a.href='../#'+tipo;a.target='_blank';a.rel='noopener';a.textContent='Abrir documento em outra aba';aviso.appendChild(a);
+    });
+  });
+}
