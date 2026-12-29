@@ -1,0 +1,1 @@
+(function(){'use strict';window.HZUI={status:function(node,t,d,state){if(!node)return;node.classList.add('hz-status');node.dataset.state=state||'neutral';node.setAttribute('role','status');node.replaceChildren();const title=document.createElement('strong'),desc=document.createElement('span');title.textContent=t;desc.textContent=d;node.append(title,desc);}}})();
