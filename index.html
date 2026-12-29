@@ -291,7 +291,7 @@ footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 <h3>Finalidades</h3><p>Identificar o participante, calcular e apresentar seu perfil de temperamentos e responder aos contatos recebidos pelo formulário. Os dados não são apresentados publicamente.</p>
 <h3>Seus direitos</h3><p>Você pode pedir confirmação do tratamento, acesso, correção, eliminação quando cabível, informações sobre compartilhamento e a revogação do consentimento, nos termos da LGPD.</p>
 <h3>Retenção</h3><p>Os dados ficam armazenados enquanto forem necessários às finalidades informadas. Você pode pedir a exclusão pelo contato abaixo, quando cabível.</p>
-<h3>Formulário de contato e contratação</h3><p>Os dados que você preenche são registrados com segurança no banco de dados da HUMANIZAR e encaminhados por e-mail à equipe, no endereço helanomariz@humanizandogente.com.br, para que possamos responder. Em seguida, você é direcionado ao WhatsApp oficial de Helano Mariz com uma mensagem pronta; a mensagem só é enviada por lá se você tocar em enviar. Não enviamos CPF por e-mail nem por WhatsApp.</p><h3>Serviços de terceiros</h3><p>Banco de dados: Supabase. E-mails: Zoho Mail. Hospedagem: GitHub Pages. WhatsApp: Meta. Vídeos: YouTube (Google). Fontes: Google Fonts. Lista de municípios: IBGE. Alguns desses serviços operam fora do Brasil, o que pode envolver transferência internacional de dados, nos termos da LGPD.</p><h3>Segurança</h3><p>Os registros ficam em banco de dados com controle de acesso por perfil: visitantes do site não conseguem consultar dados de outras pessoas.</p><h3>Contato sobre privacidade</h3><p>helanomariz@humanizandogente.com.br</p>
+<h3>Formulário de contato e contratação</h3><p>Os dados que você preenche são registrados no banco de dados da HUMANIZAR após a verificação de segurança Cloudflare Turnstile e encaminhados por e-mail à equipe, no endereço helanomariz@humanizandogente.com.br, para que possamos responder. Em seguida, você é direcionado ao WhatsApp oficial de Helano Mariz com uma mensagem pronta; a mensagem só é enviada por lá se você tocar em enviar. Não enviamos CPF por e-mail nem por WhatsApp.</p><h3>Serviços de terceiros</h3><p>Banco de dados: Supabase. E-mails: Zoho Mail. Hospedagem: GitHub Pages. WhatsApp: Meta. Vídeos: YouTube (Google). Fontes: Google Fonts. Lista de municípios: IBGE. Alguns desses serviços operam fora do Brasil, o que pode envolver transferência internacional de dados, nos termos da LGPD.</p><h3>Segurança</h3><p>Os registros ficam em banco de dados com controle de acesso por perfil: visitantes do site não conseguem consultar dados de outras pessoas.</p><h3>Contato sobre privacidade</h3><p>helanomariz@humanizandogente.com.br</p>
 
 <p class="note"></p></div></section>
 </div>
@@ -353,7 +353,7 @@ function val(p,f){var id=p+f.k;if(f.t==="checks")return Array.prototype.map.call
 function chk(f,v){if(f.t==="email"){if(!v)return f.r?"Informe seu e-mail.":"";if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v))return "Verifique seu e-mail. O endereço informado parece estar incorreto.";var u=v.split("@"),tp={"gmial.com":"gmail.com","gamil.com":"gmail.com","gmail.con":"gmail.com","hotmial.com":"hotmail.com","hotmail.con":"hotmail.com","outlok.com":"outlook.com","yaho.com":"yahoo.com"};return tp[u[1].toLowerCase()]?"Você quis dizer "+u[0]+"@"+tp[u[1].toLowerCase()]+"?":""}
 if(f.t==="wa"){if(!v)return f.r?"Informe seu WhatsApp com DDD.":"";var n=v.replace(/\D/g,"");if(n.indexOf("55")===0&&n.length>11)n=n.slice(2);return(n.length===11&&n.charAt(2)==="9"&&DDD.indexOf(n.slice(0,2))>-1)?"":"Informe um número de celular válido com DDD."}
 if(f.t==="cpf")return !v&&!f.r||cpfOk(v)?"":"O CPF informado é inválido.";if(f.k==="cid"&&document.getElementById("tcid")&&document.getElementById("tcid").offsetParent)return HZF.cidade("tcid");if(f.k==="uf"&&!v)return "Selecione seu estado.";if(f.k==="nome"&&f.full&&!/^[A-Za-zÀ-ÿ'’.-]+( +[A-Za-zÀ-ÿ'’.-]+)+$/.test(v))return "Informe nome e sobrenome.";if(f.t==="checks")return(!f.r||v.length)?"":"Selecione pelo menos uma opção.";if(f.t==="radio")return(!f.r||v)?"":"Escolha uma opção.";if(f.t==="consent")return(!f.r||v)?"":"É necessário aceitar para continuar.";return(f.r&&!v)?"Preencha este campo.":""}
-var WANUM="5538999601923",CS={tok:"",t0:0,fim:false,timer:0};
+var WANUM="5538999601923",CS={tok:"",t0:0,fim:false,timer:0,assinatura:""};
 function uuid(){return window.crypto&&crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,function(c){var r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16)})}
 function dig(v){var n=String(v).replace(/\D/g,"");if(n.indexOf("55")===0&&n.length>11)n=n.slice(2);return n}
 function sigla(u){var m=String(u).match(/\((\w\w)\)/);return m?m[1]:u}
@@ -361,24 +361,68 @@ function waLink(k,o){var c=k==="contratar",L=["Olá, Helano! Entrei em contato p
 if(c)[["Empresa ou instituição",o.emp],["Cargo",o.cargo],["Quantidade de participantes",o.qtd]].forEach(function(x){if(x[1])L.push(x[0]+": "+x[1])});
 var b=c?[o.nec?"Necessidade: "+o.nec:"",o.msg].filter(Boolean).join("\n\n"):o.msg;if(b.length>900)b=b.slice(0,900)+"…";
 if(b)L.push("","Gostaria de compartilhar a seguinte mensagem:","",b);return"https://wa.me/"+WANUM+"?text="+encodeURIComponent(L.join("\n"))}
-function rpcContato(p){var C=window.HZ||{};if(!C.url||!C.key)return Promise.reject(new Error("config"));var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},20000);
-return fetch(C.url+"/rest/v1/rpc/enviar_contato_site",{method:"POST",headers:{"Content-Type":"application/json",apikey:C.key},body:JSON.stringify({p:p}),signal:ac.signal}).then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json()}).then(function(j){if(!j||j.ok!==true)throw new Error("resposta");return j}).then(function(j){clearTimeout(tm);return j},function(e){clearTimeout(tm);throw e})}
+function verificarContato(out){
+ return new Promise(function(resolve,reject){
+  var C=window.HZ||{},area=document.createElement("div"),widget,fim=false;
+  if(!C.turnstileSiteKey){reject(Error("servico"));return}
+  out.innerHTML='<div class="sent" role="status"><p><b>Só falta uma etapa.</b> Conclua a verificação de segurança para enviar sua mensagem.</p></div>';
+  out.appendChild(area);out.scrollIntoView({block:"nearest"});
+  var timer=setTimeout(function(){encerrar()},180000);
+  function encerrar(token){
+   if(fim)return;fim=true;clearTimeout(timer);
+   if(widget!=null){try{window.turnstile.remove(widget)}catch(e){}}
+   area.remove();
+   if(token&&out.isConnected)resolve(token);else reject(Error("verificacao"))
+  }
+  function iniciar(){
+   if(fim)return;if(!out.isConnected){encerrar();return}
+   try{widget=window.turnstile.render(area,{sitekey:C.turnstileSiteKey,action:"contato_site",size:"flexible",callback:encerrar,"error-callback":function(){encerrar();return true},"expired-callback":function(){encerrar()},"timeout-callback":function(){encerrar()},retry:"never"})}catch(e){encerrar()}
+  }
+  if(window.turnstile&&window.turnstile.render){iniciar();return}
+  var sc=document.createElement("script");sc.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";sc.onload=iniciar;sc.onerror=function(){sc.remove();encerrar()};document.head.appendChild(sc)
+ })
+}
+async function rpcContato(p,out){
+ var C=window.HZ||{};
+ if(!C.url||!C.turnstileSiteKey)throw Error("servico");
+ var token=await verificarContato(out);
+ if(!out.isConnected)throw Error("verificacao");
+ out.innerHTML='<div class="sent" role="status"><p><b>Registrando sua mensagem...</b> Aguarde um instante.</p></div>';
+ var ac=new AbortController(),tm=setTimeout(function(){ac.abort()},30000);
+ try{
+  var r=await fetch(C.url+"/functions/v1/contato-site",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({},p,{acao:"enviar",turnstileToken:token})),signal:ac.signal});
+  var j=await r.json().catch(function(){return null});
+  if(!r.ok||!j||j.ok!==true)throw Error(j&&typeof j.erro==="string"?j.erro:"servico");
+  return j
+ }finally{clearTimeout(tm)}
+}
 function enviarContato(k,o,out,btn){var c=k==="contratar",lbl=btn.textContent,link=waLink(k,o),dd=c?{servico:o.srv,empresa:o.emp,participantes:o.qtd,cargo:o.cargo,necessidade:o.nec}:{},hp=document.querySelector('#cf input[name="hp_site"]');
-Object.keys(dd).forEach(function(x){if(!dd[x])delete dd[x]});clearTimeout(CS.timer);out.textContent="";btn.disabled=true;btn.textContent="Enviando...";
-return rpcContato({token:CS.tok,t:String(Math.min(Date.now()-CS.t0,99999999)),interesse:c?"Quero contratar":"Quero participar",nome:o.nome,email:o.email,whatsapp:"+55"+dig(o.wa),uf:o.uf,cidade:o.cid,mensagem:o.msg||"",dados:dd,hp:hp?hp.value:""}).then(function(){
-CS.fim=true;out.innerHTML='<div class="sent ok" role="status"><p><b>Recebemos suas informações com sucesso!</b> Você será direcionado ao WhatsApp de Helano Mariz para continuar a conversa.</p><div class="fb"><a class="btn p sm" id="wal" target="_blank" rel="noopener">Abrir WhatsApp agora</a></div><p class="note">No WhatsApp, basta tocar em enviar para concluir. Se ele não abrir sozinho, use o botão acima.</p></div>';
-$("wal").href=link;CS.timer=setTimeout(function(){location.assign(link)},1800)},function(){
-out.innerHTML='<div class="sent err" role="alert"><p><b>Não foi possível concluir o envio.</b> Por favor, tente novamente.</p></div>'}).then(function(){btn.disabled=false;btn.textContent=lbl;out.scrollIntoView({block:"nearest"})})}
+ Object.keys(dd).forEach(function(x){if(!dd[x])delete dd[x]});
+ var payload={interesse:c?"Quero contratar":"Quero participar",nome:o.nome,email:o.email,whatsapp:"+55"+dig(o.wa),uf:sigla(o.uf),cidade:o.cid,mensagem:o.msg||"",dados:dd,hp:hp?hp.value:""};
+ var assinatura=JSON.stringify(payload);if(CS.assinatura!==assinatura){CS.assinatura=assinatura;CS.tok=uuid()}payload.token=CS.tok;
+ clearTimeout(CS.timer);out.textContent="";btn.disabled=true;btn.textContent="Enviando...";
+ return rpcContato(payload,out).then(function(){
+  if(!out.isConnected)return;
+  CS.fim=true;out.innerHTML='<div class="sent ok" role="status"><p><b>Recebemos suas informações com sucesso!</b> Seu contato foi registrado e será encaminhado à equipe. Você poderá continuar a conversa pelo WhatsApp de Helano Mariz.</p><div class="fb"><a class="btn p sm" id="wal" target="_blank" rel="noopener">Abrir WhatsApp agora</a></div><p class="note">No WhatsApp, basta tocar em enviar para concluir. Se ele não abrir sozinho, use o botão acima.</p></div>';
+  var a=out.querySelector("#wal");a.href=link;CS.timer=setTimeout(function(){if(out.isConnected)location.assign(link)},1800)
+ },function(e){
+  if(!out.isConnected)return;
+  var erro=e&&e.message,txt=erro==="limite"?"Você enviou vários contatos recentemente. Aguarde alguns minutos.":erro==="verificacao"?"Não foi possível concluir a verificação de segurança. Tente novamente.":erro==="dados"?"Revise os dados e os campos preenchidos.": "Não foi possível confirmar o registro. Por favor, tente novamente.";
+  out.innerHTML='<div class="sent err" role="alert"><p><b>Seu contato ainda não foi confirmado.</b> <span></span></p><div class="fb"><a class="btn s sm" target="_blank" rel="noopener">Conversar diretamente no WhatsApp</a></div><p class="note">Se optar pelo WhatsApp, toque em enviar no aplicativo. O registro e a notificação por e-mail não estão confirmados.</p></div>';
+  out.querySelector("span").textContent=txt;out.querySelector("a").href=link
+ }).finally(function(){btn.disabled=false;btn.textContent=lbl;if(out.isConnected)out.scrollIntoView({block:"nearest"})})
+}
 function mark(w,e,m,sh){w.classList.toggle("bad",!!m);e.textContent=m;e.hidden=!m;Array.prototype.forEach.call(w.querySelectorAll("input,select,textarea"),function(c){c.setAttribute("aria-invalid",!!m);if(e.id)c.setAttribute("aria-describedby",e.id)});if(m&&sh){w.classList.remove("sk");void w.offsetWidth;w.classList.add("sk")}}
 function goTo(el){el.focus({preventScroll:true});el.scrollIntoView({block:"center"})}
 function render(box,p,d,lbl,ok){var tried=false,last=0;box.innerHTML='<div class="ff">'+d.map(function(f){return fld(p,f)}).join("")+'</div><p class="note" style="max-width:none">* Campos de preenchimento obrigatório.</p><div class="fb"><button class="btn p" type="button" data-go>'+lbl+'</button></div><div data-out></div>';
 function check(sh){var bad=null,o={};d.forEach(function(f){var v=val(p,f),m=chk(f,v),e=$("e"+p+f.k);o[f.k]=v;mark(e.parentNode,e,m,sh);if(m&&!bad)bad=p+f.k});return{bad:bad,o:o}}
 box.oninput=box.onchange=function(){if(tried)check(false)};
 box.querySelector("[data-go]").onclick=function(){tried=true;var r=check(true);if(r.bad){goTo($(r.bad)||document.querySelector('[name="'+r.bad+'"]'));return}if(Date.now()-last<1500)return;last=Date.now();ok(r.o,box.querySelector("[data-out]"),this)}}
-function tabC(k){$("t1").setAttribute("aria-selected",k==="participar");$("t2").setAttribute("aria-selected",k==="contratar");var d=CF[k],b=$("cf");clearTimeout(CS.timer);CS.tok=uuid();CS.t0=Date.now();CS.fim=false;
+function tabC(k){$("t1").setAttribute("aria-selected",k==="participar");$("t2").setAttribute("aria-selected",k==="contratar");var d=CF[k],b=$("cf");clearTimeout(CS.timer);CS.tok=uuid();CS.t0=Date.now();CS.fim=false;CS.assinatura="";
 render(b,"c"+k.charAt(0),d,"Enviar mensagem",function(o,out,btn){return enviarContato(k,o,out,btn)});
+var pref="c"+k.charAt(0),limites={nome:150,email:254,wa:25,cid:150,msg:3000,emp:180,cargo:150,nec:3000};Object.keys(limites).forEach(function(key){var x=$(pref+key);if(x)x.maxLength=limites[key]});var qtd=$(pref+"qtd");if(qtd){qtd.step="1";qtd.max="999999999"};
 var h=document.createElement("div");h.className="hpw";h.setAttribute("aria-hidden","true");h.innerHTML='<label>Não preencha este campo<input type="text" name="hp_site" tabindex="-1" autocomplete="off"></label>';b.insertBefore(h,b.firstChild);
-var n=document.createElement("p");n.className="note";n.style.maxWidth="none";n.innerHTML='Ao enviar, seus dados são registrados com segurança pela HUMANIZAR e encaminhados à equipe. Em seguida, abrimos o WhatsApp de Helano com sua mensagem pronta. Veja a <a href="#privacidade">Política de privacidade</a>.';b.insertBefore(n,b.querySelector("[data-out]"));
+var n=document.createElement("p");n.className="note";n.style.maxWidth="none";n.innerHTML='Ao enviar, seus dados serão registrados pela HUMANIZAR após a verificação de segurança e encaminhados à equipe. Em seguida, abrimos o WhatsApp de Helano com sua mensagem pronta. Veja a <a href="#privacidade">Política de privacidade</a>.';b.insertBefore(n,b.querySelector("[data-out]"));
 var base=b.oninput;b.oninput=b.onchange=function(e){if(CS.fim){CS.fim=false;CS.tok=uuid()}if(base)base.call(this,e)}}
 $("t1").onclick=function(){tabC("participar")};$("t2").onclick=function(){tabC("contratar")};
 tabC("participar");
