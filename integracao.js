@@ -12,20 +12,32 @@ txt((top.length>1?'Empate entre ':'Predominante: ')+nm(top),13,1);if(sec.length)
 K.forEach(function(k,i){d.setFontSize(10);d.text(T[k].n+' '+n[i]*5+'%',16,y+4);d.setFillColor(221,228,241);d.rect(60,y,120,5,'F');d.setFillColor(10,111,214);if(n[i])d.rect(60,y,n[i]*6,5,'F');y+=9});y+=4;
 top.concat(sec).forEach(function(k){txt(T[k].n,14,1);txt(R[k].desc,10);[['Potencialidades',R[k].f],['Pontos de desenvolvimento',R[k].m]].forEach(function(g){txt(g[0],12,1);g[1].forEach(function(x){txt(x[0]+': '+x[1],10)})})});
 txt('Continue sua jornada: Conhece-te, Aceita-te e Supera-te.',11,1);txt('Instrumento de autoconhecimento. Não é diagnóstico psicológico.',9);d.save('relatorio-temperamento.pdf')}
-var original=finish;
+var original=finish,cycle=0;
+function addResultActions(respostas,quando,nome){
+  var box=$('rs'), status=aviso(box,''), actions=document.createElement('div'), b=document.createElement('button');
+  actions.className='hz-result-actions';
+  b.type='button';b.className='btn p';b.textContent='Baixar meu relatório em PDF';
+  function download(){if(window.jspdf&&window.jspdf.jsPDF)pdf(respostas,quando,nome);else window.alert('Não foi possível carregar o gerador de PDF. Verifique sua conexão.')}
+  b.onclick=download;actions.append(b);status.after(actions);
+  HZUI.final(box,'temperamento',{base:'./',pdf:download,reset:function(){if(HZUI.confirmReset()){cycle++;start();window.scrollTo({top:0,behavior:'instant'})}}});
+  return status;
+}
+window.hzRestaurarTemperamento=function(){
+  var d=HZUI.read('temperamento');
+  if(!d||!Array.isArray(d.respostas)||d.respostas.length!==20||!d.respostas.every(v=>Number.isInteger(v)&&v>=0&&v<=3)||typeof d.nome!=='string'||!d.nome.trim()||!Number.isFinite(Date.parse(d.data))){if(d){HZUI.clear('temperamento');start()}return false}
+  if(!$('rs').hidden)return true;
+  ans=d.respostas.slice();i=19;ID={nome:d.nome};original();
+  HZUI.restoredStatus(addResultActions(d.respostas,new Date(d.data),d.nome),d.state);
+  return true;
+};
 finish=function(){
-  var respostas=ans.slice(), quando=new Date(), nome=ID.nome;
+  var respostas=ans.slice(), quando=new Date(), nome=ID.nome, stamp=HZUI.stamp(), run=++cycle;
+  HZUI.save('temperamento',{stamp:stamp,nome:nome,data:quando.toISOString(),respostas:respostas,state:'pending'});
   original.apply(this,arguments);
-  var box=$('rs'), b=document.createElement('button');
-  b.type='button'; b.className='btn p'; b.textContent='Baixar relatório em PDF';
-  b.onclick=function(){
-    if(window.jspdf && window.jspdf.jsPDF) pdf(respostas,quando,nome);
-    else aviso(box,'Não foi possível carregar o gerador de PDF. Verifique sua conexão.');
-  };
-  box.appendChild(b);
+  var status=addResultActions(respostas,quando,nome);
   var C=window.HZ||{};
-  if(C.envioAtivo!==true) return;
-  var status=aviso(box,'');HZUI.status(status,'Preparando sua avaliação','O PDF estará disponível nesta página.','neutral');
+  if(C.envioAtivo!==true){HZUI.status(status,'Seu resultado está disponível','O relatório pode ser baixado nesta página.','neutral');return;}
+  HZUI.status(status,'Preparando sua avaliação','O PDF estará disponível nesta página.','neutral');
   if(!C.turnstileSiteKey || !C.endpoint || !window.crypto || !window.crypto.randomUUID){
     HZUI.status(status,'Seu resultado está disponível','O registro não pôde ser iniciado. Baixe seu relatório em PDF.','error');return;
   }
@@ -54,10 +66,14 @@ finish=function(){
     HZUI.status(status,'Registrando seu resultado','Aguarde um instante.','neutral');
     try{
       var token=await verificar();
+      if(run!==cycle)return;
       var codigo=await HZF.enviar({tipo:'temperamento',id:p.id,hp:'',dados:{nome:p.nome,email:p.email,sexo:p.sexo,uf:p.uf,cidade:p.cidade},termo:p.termo,respostas:p.respostas,turnstileToken:token});
       if(typeof codigo!=='string'||!codigo) throw new Error();
+      HZUI.mark('temperamento',stamp,'success');
       HZUI.status(status,'Avaliação concluída com sucesso!','Seu resultado foi registrado. Você já pode baixar seu relatório em PDF.','success');
     }catch(e){
+      if(run!==cycle)return;
+      HZUI.mark('temperamento',stamp,'error');
       HZUI.status(status,'Não foi possível confirmar o registro','Seu resultado continua disponível. Tente novamente ou baixe o PDF.','error');
       var t=document.createElement('button');t.type='button';t.className='btn s sm';
       t.textContent='Tentar novamente';t.onclick=function(){t.disabled=true;enviar()};status.appendChild(t);
@@ -65,4 +81,5 @@ finish=function(){
   }
   enviar();
 };
+if(location.hash==='#teste')window.hzRestaurarTemperamento();
 })();

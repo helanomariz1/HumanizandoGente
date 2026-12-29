@@ -87,7 +87,11 @@ const save=()=>X=[0,1,2].map(i=>$('#x'+i).value);on('#back',()=>{save();k=24;per
 function gauge(h){return`<svg class="gauge" viewBox="0 0 120 120" role="img" aria-label="Saúde do ambiente ${n(h)} de 100"><circle cx="60" cy="60" r="50" fill="none" stroke="#E2EDF5" stroke-width="11"/><circle cx="60" cy="60" r="50" fill="none" stroke="#0068B5" stroke-width="11" pathLength="100" stroke-dasharray="${h} 100" transform="rotate(-90 60 60)"/><text x="60" y="66" text-anchor="middle" font-size="24" font-weight="700" fill="#082B50">${n(h)}/100</text></svg>`}
 function radar(ds){const pt=(i,v)=>{const a=i*Math.PI/3-Math.PI/2;return[200+Math.cos(a)*v,150+Math.sin(a)*v]},poly=f=>ds.map((d,i)=>pt(i,f(d)).join()).join(' ');
 return`<svg class="radar" viewBox="0 0 400 300" role="img" aria-label="Radar das seis dimensões">${[25,50,75,100].map(v=>`<polygon points="${poly(()=>v*1.1)}" fill="none" stroke="#E2EDF5"/>`).join('')}<polygon points="${poly(d=>d.health*1.1)}" fill="#0068B533" stroke="#0068B5" stroke-width="2"/>${['Comunicação','Liderança','Responsabilidade','Relacionamentos','Organização','Ambiente humano'].map((t,i)=>{const[x,y]=pt(i,128);return`<text x="${x}" y="${y}" font-size="11" fill="#243B53" text-anchor="${i%3?i<3?'start':'end':'middle'}">${t}</text>`}).join('')}</svg>`}
-function resultado(){const R=calc(A,S),g=faixa(R.health),ord=[...R.dims].sort((a,b)=>b.need-a.need||a.d-b.d),pri=ord.filter(d=>d.health<90).slice(0,3),fortes=ord.filter(d=>d.health>=75).reverse(),hoje=new Date().toLocaleDateString('pt-BR');
+function resultado(restaurado=null){
+const stamp=restaurado?.stamp||HZUI.stamp(),feito=restaurado?.data||new Date().toISOString();
+const campos=['nome','emp','seg','cargo','porte','aceiteEm','mkt'];
+if(!restaurado)HZUI.save('dha',{stamp,data:feito,state:'pending',cadastro:Object.fromEntries(campos.map(k=>[k,U[k]])),respostas:A.slice(),setores:S.slice(),extras:X.slice(),plano:[]});
+const R=calc(A,S),g=faixa(R.health),ord=[...R.dims].sort((a,b)=>b.need-a.need||a.d-b.d),pri=ord.filter(d=>d.health<90).slice(0,3),fortes=ord.filter(d=>d.health>=75).reverse(),hoje=new Date(feito).toLocaleDateString('pt-BR');
 const tot=SET.map((_,s)=>{let c=0,sm=0;R.p.forEach((v,i)=>{if(v>0&&Array.isArray(S[i])&&S[i].includes(s)){c++;sm+=v}});return{s,c,m:c?sm/c:0,k:R.dims.reduce((a,d)=>a+(d.conc[s]||0),0)}}).filter(x=>x.c).sort((a,b)=>b.c-a.c);
 const bad=d=>R.dims[d].health<75,rel=[];
 if(bad(0)&&bad(4))rel.push('Suas respostas indicam dificuldades na comunicação e na organização. Elas podem estar relacionadas à falta de clareza nas orientações, à definição de responsabilidades e ao acompanhamento das entregas.');
@@ -98,9 +102,10 @@ const cam=pri.filter(d=>d.health<75).map(d=>[INFO[d.d][6],`Relacionado a ${d.n} 
 const alvo=pri.length?pri:ord.slice(0,2),nomes=alvo.map(d=>d.n).join(', '),man=!pri.length;
 const sem=[['CONHECER',`Validar os resultados com as pessoas envolvidas e reunir situações concretas sobre ${nomes}. Escutar as diferentes percepções.`],['COMPREENDER',man?'Identificar o que sustenta os bons resultados e firmar acordos para mantê-los.':`Identificar possíveis causas, definir prioridades e estabelecer os primeiros acordos, começando por ${alvo[0].n}.`],['DESENVOLVER',man?'Compartilhar uma boa prática entre setores e orientar as lideranças a mantê-la.':`Realizar uma ação prática: ${alvo[0].top.length?Q[alvo[0].top[0]][1]:''} Orientar os líderes e definir responsabilidades.`],['TRANSFORMAR','Acompanhar os compromissos, avaliar os indicadores, reconhecer avanços e ajustar os próximos passos.']];
 const acoes=alvo.map(d=>[d.n,man?'Manter e compartilhar as práticas atuais.':d.top.length?Q[d.top[0]][1]:INFO[d.d][3].split('|')[0],INFO[d.d][5]]);
-const heat=R.dims.map(d=>`<tr><th>${d.n}</th>${d.conc.map((v,s)=>v===null?'<td><small>Sem indicação</small></td>':`<td style="background:rgba(8,43,80,${.06+v/100*.94});color:${v>40?'#fff':'#082B50'}">${n(v)}<small> (${d.count[s]})</small></td>`).join('')}</tr>`).join('');
-const wpp='https://wa.me/5538999601923?text='+encodeURIComponent('Olá, Helano! Realizei o Diagnóstico Empresarial da Humanizar e gostaria de compreender melhor algumas oportunidades de desenvolvimento identificadas na minha empresa.');
-document.body.classList.add('avaliando');show(etapas(3)+`<p id="envio" role="status"></p><div class="capa">${$('header .logo').innerHTML.replace('class="','class="x ')}<h1>DIAGNÓSTICO EMPRESARIAL</h1><p>DHA — Diagnóstico Humanizar de Ambiente</p><h2>${esc(U.emp)}</h2><p>${esc(U.nome)} · ${hoje}</p><p><b>Documento confidencial</b></p><p><small>${esc(U.seg)} · ${esc(U.cargo)} · ${esc(U.porte)} colaboradores · Termos e Política (dha-v2) aceitos em ${new Date(U.aceiteEm).toLocaleString('pt-BR')} · Comunicações: ${U.mkt?'autorizo':'não autorizo'}</small></p></div>
+// O mapa usa cores opacas e texto escolhido pelo contraste de luminância, inclusive ao imprimir.
+function corMapa(v){const t=Math.min(1,Math.max(0,v/100)),rgb=[239,248,255].map((x,i)=>Math.round(x+( [8,43,80][i]-x)*t)),lin=x=>{const u=x/255;return u<=.04045?u/12.92:((u+.055)/1.055)**2.4},l=.2126*lin(rgb[0])+.7152*lin(rgb[1])+.0722*lin(rgb[2]);return 'background:rgb('+rgb.join(',')+');color:'+(l>.179?'#000000':'#FFFFFF')}
+const heat=R.dims.map(d=>`<tr><th>${d.n}</th>${d.conc.map((v,s)=>v===null?'<td class="hz-heat-empty"><small>Sem indicação</small></td>':`<td class="hz-heat-value" style="${corMapa(v)}">${n(v)}<small> (${d.count[s]})</small></td>`).join('')}</tr>`).join('');
+document.body.classList.add('avaliando');show(etapas(3)+`<p id="envio" role="status"></p><div class="hz-report-top acts"><button type="button" class="b vin" id="pdf">Baixar meu relatório em PDF</button></div><div class="capa">${$('header .logo').innerHTML.replace('class="','class="x ')}<h1>DIAGNÓSTICO EMPRESARIAL</h1><p>DHA — Diagnóstico Humanizar de Ambiente</p><h2>${esc(U.emp)}</h2><p>${esc(U.nome)} · ${hoje}</p><p><b>Documento confidencial</b></p><p><small>${esc(U.seg)} · ${esc(U.cargo)} · ${esc(U.porte)} colaboradores · Termos e Política (dha-v2) aceitos em ${new Date(U.aceiteEm).toLocaleString('pt-BR')} · Comunicações: ${U.mkt?'autorizo':'não autorizo'}</small></p></div>
 <h2>${esc(U.nome.split(' ')[0])}, este é o retrato da sua empresa a partir das suas percepções.</h2><p>Conhecer a realidade da ${esc(U.emp)} é o primeiro passo para desenvolver as pessoas, fortalecer os relacionamentos e construir resultados mais consistentes.</p>
 <section class="pg"><h2>Resumo executivo</h2>${gauge(R.health)}<p class="c"><b>Índice Humanizar de Saúde do Ambiente</b><br>${g[1]}. ${g[2]}<br><small>Índice de Necessidade de Desenvolvimento: ${n(R.need)}/100. A saúde do ambiente é 100 menos essa necessidade: quanto maior, mais favorável a sua percepção.</small></p>
 <div class="tres"><div><h3>O que sua empresa precisa preservar</h3><p>${fortes.length?fortes.map(d=>d.n).join(', '):'Comece pelo que está mais bem avaliado: '+ord.slice(-2).map(d=>d.n).join(' e ')+'.'}</p></div><div><h3>O que sua empresa precisa desenvolver</h3><p>${pri.length?pri.map(d=>`${d.n} (${n(d.health)}/100)`).join(', '):'Manter as práticas atuais.'}</p></div><div><h3>Por onde sua empresa pode começar</h3><p>${acoes[0][1]}</p></div></div></section>
@@ -111,11 +116,16 @@ document.body.classList.add('avaliando');show(etapas(3)+`<p id="envio" role="sta
 ${X.some(x=>x.trim())?`<h3>Sua reflexão</h3>${['O que você melhoraria','Onde a mudança é mais necessária','O que ajudaria a trabalhar melhor juntos'].map((t,i)=>X[i].trim()?`<p><b>${t}:</b> ${esc(X[i])}</p>`:'').join('')}`:''}
 <div id="caminhos"><h2>Caminhos para continuar evoluindo</h2>${cam.length?cam.slice(0,3).map(c=>`<p><b>${c[0]}</b> — ${c[1]}</p>`).join(''):'<p>Siga acompanhando os indicadores e compartilhando as boas práticas.</p>'}</div>
 <blockquote>${man?'Preservar o que funciona também é desenvolvimento: as pessoas sustentam os bons resultados da '+esc(U.emp)+'.':'Talvez a principal oportunidade de crescimento da '+esc(U.emp)+' não esteja apenas em novos investimentos, tecnologias ou processos, mas no desenvolvimento das pessoas, começando por '+alvo[0].n.toLowerCase()+'.'}</blockquote><p><small>Este diagnóstico apresenta uma leitura orientativa baseada nas percepções informadas pelo participante, considerando principalmente os últimos três meses. Os resultados não representam, isoladamente, uma avaliação definitiva de toda a organização. Recomenda-se aprofundar os aspectos identificados por meio da escuta das equipes, observação dos processos e acompanhamento de indicadores.</small></p></section>
-<div class="fim"><img src="../img/helano-981.webp" alt="Helano Mariz"><div><h2>Toda transformação começa com a coragem de reconhecer o que precisa mudar.</h2><p>Conhecer os desafios da sua empresa é um passo importante. Mas a transformação acontece quando esse conhecimento se converte em decisões, comportamentos e atitudes.</p><p>Antes de transformar o ambiente, precisamos compreender e desenvolver as pessoas que fazem parte dele.</p><p>Na Humanizar, acreditamos que cada dificuldade identificada também pode representar uma oportunidade de crescimento.</p><p><b>Helano Mariz</b><br>Fundador da Humanizar<br>Desenvolver pessoas para transformar ambientes.</p><div class="acts"><button class="b gold" id="pdf">Baixar meu relatório</button><a class="b line" href="#caminhos">Conhecer os caminhos de desenvolvimento</a><a class="b line" href="${wpp}" target="_blank" rel="noopener">Conversar sobre meu resultado</a></div><p class="acts"><small>Para salvar em PDF, escolha “Salvar como PDF” na janela de impressão. <a href="../">Voltar ao início</a></small></p></div></div>`);
-on('#pdf',()=>print());
+<div id="hz-dha-final"></div>`);
+const baixar=()=>print();on('#pdf',baixar);
+HZUI.final($('#hz-dha-final'),'dha',{base:'../',pdf:baixar,path:'#caminhos',reset:()=>{if(HZUI.confirmReset()){HZUI.clear('dha');location.reload()}}});
+const plan=[...app.querySelectorAll('.plan input')];if(restaurado&&Array.isArray(restaurado.plano))plan.forEach((v,i)=>{v.value=typeof restaurado.plano[i]==='string'?restaurado.plano[i]:''});
+plan.forEach(v=>v.addEventListener('input',()=>{const d=HZUI.read('dha');if(d?.stamp===stamp)HZUI.save('dha',{...d,plano:plan.map(x=>x.value.slice(0,200))})}));
+const st=$('#envio');
+if(restaurado){HZUI.restoredStatus(st,restaurado.state);return}
 const pac={tipo:'dha',id:ID,hp:'',dados:{nome:U.nome,email:U.email,zap:U.zap,uf:HZF.sigla(U.uf),cidade:U.cid,empresa:U.emp,cnpj:'',segmento:U.seg==='Outro'?U.o_seg:U.seg,cargo:U.cargo==='Outro'?U.o_cargo:U.cargo,porte:U.porte},termo:'dha-v2',mkt:!!U.mkt,respostas:A,setores:S,extras:X};
-if(window.HZ?.envioAtivo!==true)return;
-const st=$('#envio'), area=document.createElement('div');
+if(window.HZ?.envioAtivo!==true){HZUI.status(st,'Seu resultado está disponível','O relatório pode ser baixado ou impresso nesta página.','neutral');return}
+const area=document.createElement('div');
 st.after(area);
 let rod=0,widget;
 function iniciar(){
@@ -127,7 +137,7 @@ function iniciar(){
  const timer=setTimeout(()=>falha(),180000);
  function falha(){
   if(r!==rod||fase==='fim')return;
-  fase='fim';clearTimeout(timer);area.replaceChildren();
+  fase='fim';clearTimeout(timer);area.replaceChildren();HZUI.mark('dha',stamp,'error');
   HZUI.status(st,'Não foi possível confirmar o registro','Seu relatório continua disponível. Você pode tentar novamente.','error');
   const b=document.createElement('button');b.type='button';b.className='b out';
   b.textContent='Tentar novamente';b.onclick=iniciar;area.append(b);
@@ -138,7 +148,7 @@ function iniciar(){
   try{
    const codigo=await HZF.enviar({...pac,turnstileToken:token});
    if(codigo!==ID)throw Error();
-   fase='fim';area.replaceChildren();HZUI.status(st,'Diagnóstico concluído com sucesso!','Seu resultado foi registrado. Você já pode baixar ou imprimir o relatório detalhado.','success');
+   fase='fim';area.replaceChildren();HZUI.mark('dha',stamp,'success');HZUI.status(st,'Diagnóstico concluído com sucesso!','Seu resultado foi registrado. Você já pode baixar ou imprimir o relatório detalhado.','success');
   }catch{falha()}
  }
  function montar(){
@@ -155,5 +165,10 @@ function iniciar(){
 }
 iniciar();
 }
-intro();
+function restaurar(){
+const d=HZUI.read('dha'),c=d?.cadastro;
+if(!d||!c||typeof c.nome!=='string'||!c.nome.trim()||typeof c.emp!=='string'||!c.emp.trim()||!Number.isFinite(Date.parse(d.data))||!Array.isArray(d.respostas)||d.respostas.length!==25||!d.respostas.every(v=>Number.isInteger(v)&&v>=0&&v<=4)||!Array.isArray(d.setores)||d.setores.length!==25||!d.setores.every(v=>v==null||v==='na'||v==='ni'||Array.isArray(v)&&v.every(s=>Number.isInteger(s)&&s>=0&&s<SET.length))||!Array.isArray(d.extras)||d.extras.length!==3||!d.extras.every(v=>typeof v==='string')){if(d)HZUI.clear('dha');return false}
+U=c;A=d.respostas.slice();S=d.setores.map(v=>v==null?undefined:v);X=d.extras.slice();resultado(d);return true
+}
+if(!restaurar())intro();
 })();

@@ -3,7 +3,7 @@
 const A=document.body.dataset.t==='a',tipo=A?'arquetipos':'vocacional',D=window.D[A?'a':'v'],m=document.getElementById('m');
 const VERSAO='humanizar-2026-12-29-v2',TERMO='autoconhecimento-2026-12-29-v2';
 const Q=A?D.q:D.q.concat(D.d),ESC=['Não me identifico','Identifico-me pouco','Identifico-me moderadamente','Identifico-me muito','Identifico-me plenamente'];
-let cadastro={}, R=[], p=0, started=false, finished=false, enviando=false, codigo='', data;
+let cadastro={}, R=[], p=0, started=false, finished=false, enviando=false, codigo='', data, stamp;
 document.getElementById('lg').src=window.LOGO;
 function el(n,txt,a){const e=document.createElement(n);if(txt!=null)e.textContent=txt;if(a)Object.assign(e,a);return e}
 function aviso(w,msg,shake=false){w.classList.toggle('bad',!!msg);const area=w.querySelector('small');if(area)area.textContent=msg;const input=w.querySelector('input,select,textarea');if(input)input.setAttribute('aria-invalid',String(!!msg));if(msg&&shake){w.classList.remove('sk');void w.offsetWidth;w.classList.add('sk')}}
@@ -75,9 +75,11 @@ function verificar(status){return new Promise((resolve,reject)=>{const C=window.
 async function enviar(status){if(enviando)return;const C=window.HZ||{};if(C.envioAtivo!==true||!C.turnstileSiteKey||!codigo){HZUI.status(status,'Seu resultado está disponível','O registro não pôde ser iniciado. Você pode baixar o relatório.','error');return}
  enviando=true;HZUI.status(status,'Só falta uma etapa','Conclua a verificação de segurança para registrar sua avaliação.','neutral');
  try{const token=await verificar(status);HZUI.status(status,'Registrando seu resultado','Aguarde um instante.','neutral');const ret=await HZF.enviar({tipo,id:codigo,hp:'',dados:cadastro,termo:TERMO,versao:VERSAO,respostas:A?R.slice():R.slice(0,30),dissertativas:A?undefined:R.slice(30),turnstileToken:token});
- if(ret!==codigo)throw Error('Sem confirmação');HZUI.status(status,'Avaliação concluída com sucesso!','Seu resultado foi registrado. O relatório será processado para envio ao e-mail informado. Você também pode baixá-lo nesta página.','success')}
- catch{HZUI.status(status,'Não foi possível confirmar o registro','Seu resultado continua disponível. Tente novamente ou baixe o relatório.','error');status.append(el('button','Tentar novamente',{onclick(){enviar(status)}}))}finally{enviando=false}}
-function resultado(){if(finished)return;finished=true;data=new Date();codigo=window.crypto?.randomUUID?.()||'';const c=calcular(),linhas=textoResultado(c),nm=k=>D.r[k].n,valor=n=>A?n*4+'%':n+' de 25';m.textContent='';
+ if(ret!==codigo)throw Error('Sem confirmação');HZUI.mark(tipo,stamp,'success');HZUI.status(status,'Avaliação concluída com sucesso!','Seu resultado foi registrado. O relatório será processado para envio ao e-mail informado. Você também pode baixá-lo nesta página.','success')}
+ catch{HZUI.mark(tipo,stamp,'error');HZUI.status(status,'Não foi possível confirmar o registro','Seu resultado continua disponível. Tente novamente ou baixe o relatório.','error');status.append(el('button','Tentar novamente',{onclick(){enviar(status)}}))}finally{enviando=false}}
+function resultado(restaurado=null){if(finished)return;finished=true;
+ if(!restaurado){data=new Date();codigo=window.crypto?.randomUUID?.()||'';stamp=HZUI.stamp();HZUI.save(tipo,{stamp,nome:cadastro.nome,data:data.toISOString(),respostas:R.slice(),state:'pending'})}
+ const c=calcular(),linhas=textoResultado(c),nm=k=>D.r[k].n,valor=n=>A?n*4+'%':n+' de 25';m.textContent='';
  const intro=el('div',null,{className:'hz-result-intro'});intro.append(el('h2','Seu resultado está pronto!'),el('p','Parabéns, '+cadastro.nome.split(' ')[0]+'! Este é um convite para conhecer melhor suas tendências, refletir sobre suas escolhas e transformar o autoconhecimento em crescimento.'),el('p',cadastro.nome+' · '+data.toLocaleDateString('pt-BR'),{className:'hz-result-meta'}));m.append(intro);
  const status=el('div',null,{className:'hz-status'});HZUI.status(status,'Preparando sua avaliação','O relatório em PDF já está disponível abaixo.','neutral');m.append(status);
  const acts=el('div',null,{className:'hz-result-actions'});acts.append(el('button','Baixar meu relatório em PDF',{onclick(){baixar(linhas)}}));m.append(acts);
@@ -88,8 +90,14 @@ function resultado(){if(finished)return;finished=true;data=new Date();codigo=win
  c.ord.forEach(k=>{const item=el('div',null,{className:'hz-score'}),row=el('div',null,{className:'hz-score-row'});row.append(el('span',nm(k)),el('b',valor(c.n[k])+(A?'':' · interesse '+(c.n[k]>20?'muito elevado':c.n[k]>16?'elevado':c.n[k]>12?'moderado':c.n[k]>8?'baixo':'muito baixo'))));const track=el('div',null,{className:'bar-track'}),bar=el('div',null,{className:'bar'});track.setAttribute('role','progressbar');track.setAttribute('aria-label',nm(k));track.setAttribute('aria-valuenow',String(c.n[k]));track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','25');bar.style.width=(c.n[k]/25*100)+'%';track.append(bar);item.append(row,track);scores.append(item)});m.append(scores);
  [...c.top,...c.sec].forEach(k=>{const card=el('section',null,{className:'hz-result-panel'});card.append(el('h2',nm(k)));D.r[k].i.forEach(([t,desc])=>{const v=el('div',null,{className:'hz-detail-item'});v.append(el('b',t),el('p',desc));card.append(v)});m.append(card)});
  if(!A){const card=el('section',null,{className:'hz-result-panel'});card.append(el('h2','Valores e propósito'));D.d.forEach((q,i)=>{const v=el('div',null,{className:'hz-detail-item'});v.append(el('b',q),el('p',R[30+i]));card.append(v)});m.append(card)}
- const note=el('section',null,{className:'hz-result-panel'});note.append(el('h3','Conhece-te. Aceita-te. Supera-te.'),el('p','Use seu resultado como ponto de partida: escolha uma potencialidade para fortalecer e uma atitude concreta para desenvolver. O instrumento é orientativo, não constitui diagnóstico psicológico nem decisão de seleção profissional.'),el('button','Baixar meu relatório em PDF',{onclick(){baixar(linhas)}}));m.append(note);
- const j=el('nav',null,{className:'jornada'});j.append(el('h3','Continue sua jornada'));[['../#teste','Teste de Temperamento'],A?['../vocacional/','Teste Vocacional']:['../arquetipos/','Teste de Arquétipos'],['../projetos/','Conhecer os projetos'],['https://wa.me/5538999601923','Conversar com Helano Mariz'],['../','Voltar à página inicial']].forEach(([href,label])=>j.append(el('a',label,{href})));m.append(j);move();enviar(status)}
+ const note=el('section',null,{className:'hz-result-panel'});note.append(el('h3','Conhece-te. Aceita-te. Supera-te.'),el('p','Use seu resultado como ponto de partida: escolha uma potencialidade para fortalecer e uma atitude concreta para desenvolver. O instrumento é orientativo, não constitui diagnóstico psicológico nem decisão de seleção profissional.'));m.append(note);
+ HZUI.final(m,tipo,{base:'../',pdf:()=>baixar(linhas),reset:()=>{if(HZUI.confirmReset()){HZUI.clear(tipo);location.reload()}}});
+ move();if(restaurado)HZUI.restoredStatus(status,restaurado.state);else enviar(status)}
+function restaurar(){
+ const d=HZUI.read(tipo),v=d?.respostas;
+ if(!d||typeof d.nome!=='string'||!d.nome.trim()||!Number.isFinite(Date.parse(d.data))||!Array.isArray(v)||v.length!==Q.length||!v.slice(0,A?25:30).every(x=>Number.isInteger(x)&&x>=(A?0:1)&&x<=(A?3:5))||(!A&&!v.slice(30).every(x=>typeof x==='string'&&x.trim()&&x.length<=600))){if(d)HZUI.clear(tipo);return false}
+ cadastro={nome:d.nome};R=v.slice();data=new Date(d.data);stamp=d.stamp;resultado(d);return true
+}
 window.addEventListener('beforeunload',e=>{if(started&&!finished){e.preventDefault();e.returnValue=''}});
-idade();
+if(!restaurar())idade();
 })();
