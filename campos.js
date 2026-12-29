@@ -23,7 +23,7 @@ var pendentes = new Map();
 function enviar(dados) {
   var config = window.HZ || {};
   if (config.envioAtivo !== true) return null;
-  if (!dados || !['dha','temperamento'].includes(dados.tipo) ||
+  if (!dados || !['dha','temperamento','arquetipos','vocacional'].includes(dados.tipo) ||
       typeof dados.id !== 'string' || !/^[a-zA-Z0-9_-]{10,100}$/.test(dados.id)) {
     return Promise.reject(new Error('Tipo ou código de avaliação inválido.'));
   }
